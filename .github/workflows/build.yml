@@ -1,0 +1,29 @@
+name: ChatBBC Release Builder
+
+on:
+push:
+tags:
+- ‘v*’
+workflow_dispatch:
+
+permissions:
+contents: write
+
+jobs:
+build:
+runs-on: windows-latest
+
+steps:
+  - name: Download Source
+    uses: actions/checkout@v4
+  - name: Configure
+    run: cmake -S . -B build -A x64
+  - name: Compile ChatBBC.exe
+    run: cmake --build build --config Release
+  - name: Publish to GitHub Releases
+    uses: softprops/action-gh-release@v2
+    with:
+      tag_name: ${{ github.ref_name }}
+      name: ChatBBC ${{ github.ref_name }}
+      files: build/Release/ChatBBC.exe
+      generate_release_notes: true
